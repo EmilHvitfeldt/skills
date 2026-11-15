@@ -243,25 +243,27 @@ The repo lives at `~/Github/emilhvitfeldt.com`. Which file to update depends on 
 
 ```bash
 # For RevealJS extensions:
-grep -n "REPO-NAME" ~/Github/emilhvitfeldt.com/project/slidecraft-101/index.qmd
+grep -n "REPO-NAME" ~/Github/emilhvitfeldt.com/project/slidecraft-101/_extensions.qmd
 
 # For general extensions:
 grep -n "REPO-NAME" ~/Github/emilhvitfeldt.com/project/quarto-work/index.md
 ```
 
-> **IMPORTANT — edit source files, not freeze caches.** The slidecraft-101 page has both
-> `index.qmd` (the real source) and `index.html.md` (a Quarto *freeze cache* that is regenerated
-> from the `.qmd`). Always edit `index.qmd`, then re-render so the cache regenerates correctly
-> (see "Commit and push" below). Do **not** hand-edit `index.html.md`. The `quarto-work` page
-> has only `index.md`, which *is* the source, so edit it directly.
+> **IMPORTANT — edit source files, not freeze caches.** The RevealJS extension cards live in
+> one shared include, `project/slidecraft-101/_extensions.qmd`. It is included by both
+> `project/slidecraft-101/index.qmd` and `projects.qmd`, so a card added there shows up on both
+> pages. Always edit `_extensions.qmd` (never add cards to `index.qmd` or `projects.qmd`), then
+> re-render both pages so the generated `index.html.md` and `projects.html.md` caches regenerate
+> correctly (see "Commit and push" below). Do **not** hand-edit the `.html.md` files. The
+> `quarto-work` page has only `index.md`, which *is* the source, so edit it directly.
 
 If the entry is already there, skip this step entirely.
 
 Before making changes, ask the questions relevant to the type:
 
-### For RevealJS extensions → `project/slidecraft-101/index.qmd`
+### For RevealJS extensions → `project/slidecraft-101/_extensions.qmd`
 
-Cards in the `## Quarto Extensions` grid use a short friendly display name (e.g. "Rows",
+Cards in this file's grid use a short friendly display name (e.g. "Rows",
 "Transitions", "Tegaki") and a preview image (800×500px webp).
 
 > **Ask:**
@@ -274,13 +276,16 @@ Card format:
 
 ```
 ::: {.slidecraft-card}
-[![](image-name.webp){fig-alt="DISPLAY NAME extension" loading="lazy"}](https://github.com/EmilHvitfeldt/REPO-NAME)
+[![](/project/slidecraft-101/image-name.webp){fig-alt="DISPLAY NAME extension" loading="lazy"}](https://github.com/EmilHvitfeldt/REPO-NAME)
 
 **[DISPLAY NAME](https://github.com/EmilHvitfeldt/REPO-NAME)**
 :::
 ```
 
-Add the card inside the `## Quarto Extensions` grid, keeping it grouped with the other cards.
+The image path must be root-absolute (`/project/slidecraft-101/...`), not just `image-name.webp`.
+Relative paths inside an included file are not rebased, so they break on the projects page.
+
+Add the card inside the grid in `_extensions.qmd`, keeping it grouped with the other cards.
 
 ### For general extensions → `project/quarto-work/index.md`
 
@@ -296,15 +301,16 @@ Add under `## Extensions`:
 
 ### Re-render (RevealJS / slidecraft-101 only)
 
-After editing `index.qmd`, re-render so the freeze cache (`index.html.md`) regenerates and stays
-consistent with the source:
+After editing `_extensions.qmd`, re-render both pages that include it so their generated caches
+(`index.html.md`, `projects.html.md`, `projects-listing.json`) stay consistent with the source:
 
 ```bash
 cd ~/Github/emilhvitfeldt.com
 quarto render project/slidecraft-101/index.qmd
+quarto render projects.qmd
 ```
 
-Then `git status` to confirm both `index.qmd` and the regenerated `index.html.md` are staged.
+Then `git status` to confirm the source and regenerated files are all there.
 (The `quarto-work` page is plain Markdown and needs no render.)
 
 ### Commit and push
@@ -313,8 +319,8 @@ Always commit directly to `main`:
 
 ```bash
 cd ~/Github/emilhvitfeldt.com
-# RevealJS: stage the source AND the regenerated freeze cache
-git add project/slidecraft-101/index.qmd project/slidecraft-101/index.html.md project/slidecraft-101/IMAGE.webp
+# RevealJS: stage the source AND the regenerated caches
+git add project/slidecraft-101/_extensions.qmd project/slidecraft-101/index.html.md projects.html.md projects-listing.json project/slidecraft-101/IMAGE.webp
 # General: just the markdown source
 git add project/quarto-work/index.md
 git commit -m "add REPO-NAME extension"
