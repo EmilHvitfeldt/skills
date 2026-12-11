@@ -22,7 +22,7 @@ For every call that is not already specific, pick the first option that fits:
 
 1. A specific expectation (see the tables below).
 2. `expect_identical()` for exact values.
-3. `expect_equal()` only when a numeric tolerance is genuinely needed (floating point model output, predictions compared across engines). Keep it and add a short comment saying why.
+3. `expect_equal()` only when a numeric tolerance is genuinely needed (floating point model output, predictions compared across engines). Keep it as is, without adding a comment.
 
 For conditions use `expect_snapshot()` (warnings, messages) and `expect_snapshot(error = TRUE)` (errors), not `expect_warning()` or `expect_error()`. Use `expect_no_error()` rather than `expect_error(x, regexp = NA)`.
 
@@ -38,7 +38,7 @@ For conditions use `expect_snapshot()` (warnings, messages) and `expect_snapshot
    3. `expect_warning()` / `expect_error()` to snapshots, and `regexp = NA` to `expect_no_error()`
 5. **Within a batch, go file by file.** Rewrite, then run just that file's tests (`devtools::test(filter = "^name")`) before moving on. Run the full suite at the end of the batch, then `air format .` (or the project's formatter).
 6. **Review snapshot changes by hand.** New `_snaps/` entries must show the intended warning or error, not an incidental one.
-7. **Re-run the audit** and report what is left. Anything intentionally kept needs a one-line comment.
+7. **Re-run the audit** and report what is left. Anything intentionally kept is listed in the final report, not annotated in the test files.
 
 If sub-agents are available, one per test file (or group of files) works well for the mechanical rewrites; give each the tables below and the preference order, and review the diffs yourself. If not, do the files sequentially.
 
@@ -61,7 +61,7 @@ If sub-agents are available, one per test file (or group of files) works well fo
 | `expect_true(x == "a")` | `expect_identical(x, "a")` |
 | `expect_true(sum(cond) == n)` | `expect_identical(sum(cond), n)` with an integer `n` (`sum()` of a logical is an integer) |
 | `expect_true(a > b)`, `>=`, `<`, `<=` | `expect_gt()`, `expect_gte()`, `expect_lt()`, `expect_lte()` |
-| `expect_false(identical(a, b))` | testthat has no `expect_not_identical()`. Assert the value that is expected instead (`expect_identical(b, <expected>)`), or keep the call with a short comment |
+| `expect_false(identical(a, b))` | testthat has no `expect_not_identical()`. Assert the value that is expected instead (`expect_identical(b, <expected>)`), or keep the call as is |
 | `expect_true(grepl("re", x))` | `expect_match(x, "re")` (and `expect_no_match()` for the negation) |
 | `expect_true(setequal(a, b))` | `expect_setequal(a, b)` |
 | `expect_true(length(intersect(a, b)) == 0)` | `expect_disjoint(a, b)` |
@@ -113,6 +113,7 @@ Fix the expected value, never loosen the expectation:
 
 ## Guardrails
 
+- Never add comments to the test files. Calls that are deliberately kept get mentioned in the final report only.
 - Behavior-equivalent rewrites only. Do not change what is asserted, add coverage or restructure tests in the same batch.
 - `expect_s3_class(x, "cls")` errors on non-S3 objects where `inherits()` returned `FALSE`. That is usually the stricter, correct check, but confirm on each hit.
 - If a rewritten test fails, work out whether the old expectation was too loose (fix the expected value) or the rewrite changed meaning (revert it). Do not weaken the new expectation to make it pass.
