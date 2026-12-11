@@ -7,6 +7,15 @@ description: Replace vague testthat expectations in an R package with specific o
 
 Turn vague testthat expectations into specific ones across an R package's tests, in small reviewable batches. The goal is better failure messages with no change in what is tested.
 
+## Keep the catalog current
+
+The tables in this skill are known-good examples, not the full list of expectations. testthat gains new ones over time, so before rewriting anything refresh the catalog and prefer a newer, more specific expectation when one fits.
+
+1. Read the reference index at <https://testthat.r-lib.org/reference/index.html>. The "Expectations" sections (values, side effects, snapshot tests) are the catalog: for each expectation, read its one-line description and open its page if it could fit a pattern you see. The "Basics" section has `expect_equal()`, `expect_identical()`, `expect_error()`, `expect_warning()`, `expect_true()` and `expect_false()`, which are the ones this skill replaces.
+2. If there is no network access, list what the installed version provides: `Rscript -e 'sort(grep("^expect_", getNamespaceExports("testthat"), value = TRUE))'`, and read the help page (`?expect_in`) for any name that is unfamiliar. Also note the installed version, since the rewrite must only use expectations that exist in the version the package requires.
+3. Verify that every expectation you are about to use exists in the installed version (`exists("expect_shape")` after `library(testthat)`). Do not invent names that are not in the catalog, and do not assume an expectation has a negated twin: for example there is no `expect_not_identical()` or `expect_not_equal()`.
+4. When the catalog has something that fits a pattern the tables do not cover, use it, and mention it in the final report so the tables here can be updated.
+
 ## Preference order
 
 For every call that is not already specific, pick the first option that fits:
@@ -19,6 +28,7 @@ For conditions use `expect_snapshot()` (warnings, messages) and `expect_snapshot
 
 ## Workflow
 
+0. **Refresh the catalog** of expectations (see "Keep the catalog current").
 1. **Check requirements.** The package's `DESCRIPTION` needs `testthat (>= 3.3.0)` in `Suggests` and edition 3 (`Config/testthat/edition: 3`) for `expect_all_equal()`, `expect_all_true()`, `expect_all_false()` and friends. Check the installed version. If the package must support older testthat, say so and skip the expectations it lacks.
 2. **Audit.** From the package root run `Rscript <skill-dir>/scripts/audit-expectations.R` for counts, and add `--where` to list the file and line of every discouraged call. Report the counts to the user.
 3. **Check the project's own rules.** Read any project instructions (for example a contributor guide or `CLAUDE.md`/`AGENTS.md`) for testing conventions and follow them where they differ from this skill.
@@ -51,7 +61,13 @@ If sub-agents are available, one per test file (or group of files) works well fo
 | `expect_true(x == "a")` | `expect_identical(x, "a")` |
 | `expect_true(sum(cond) == n)` | `expect_identical(sum(cond), n)` with an integer `n` (`sum()` of a logical is an integer) |
 | `expect_true(a > b)`, `>=`, `<`, `<=` | `expect_gt()`, `expect_gte()`, `expect_lt()`, `expect_lte()` |
-| `expect_false(identical(a, b))` | `expect_not_identical(a, b)` |
+| `expect_false(identical(a, b))` | testthat has no `expect_not_identical()`. Assert the value that is expected instead (`expect_identical(b, <expected>)`), or keep the call with a short comment |
+| `expect_true(grepl("re", x))` | `expect_match(x, "re")` (and `expect_no_match()` for the negation) |
+| `expect_true(setequal(a, b))` | `expect_setequal(a, b)` |
+| `expect_true(length(intersect(a, b)) == 0)` | `expect_disjoint(a, b)` |
+| `expect_true(is.function(f))` | `expect_type(f, "closure")` |
+| `expect_true(R6::is.R6(x))`, `inherits(x, "R6ClassName")` | `expect_r6_class(x, "R6ClassName")` |
+| `expect_true(vctrs::vec_is(x, ptype, n))` | `expect_vector(x, ptype, n)` |
 | `expect_true(class(x) == "try-error")` | `expect_s3_class(x, "try-error")` |
 
 If nothing specific fits, leave the call and mention it instead of forcing a worse test.
